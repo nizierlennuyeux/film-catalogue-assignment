@@ -1,14 +1,5 @@
 import os
 import argparse
-"""
-Добавлять фильм: название, год выпуска, жанр и режиссёр. - DONE
-Отмечать фильм как просмотренный или запланированный к просмотру. - DONE
-Ставить личную оценку по заданной шкале и добавлять короткую заметку. - DONE
-Искать фильмы по названию, жанру или году. - DONE
-Формировать подборки по жанру, оценке или статусу просмотра. - DONE
-Считать статистику коллекции: количество фильмов, средняя оценка и распределение по жанрам.
-"""
-
 
 class Movie:
     def __init__(
@@ -33,10 +24,7 @@ class Movie:
 
     @property
     def rate(self):
-        if self._rating == None:
-            print("Вы не ставили оценку этому фильму.")
-        else:
-            print(f"Оценка фильма: {self._rating}.")
+        return self._rating
 
     @rate.setter
     def rate(self, score):
@@ -55,10 +43,7 @@ class Movie:
 
     @property
     def note(self):
-        if len(self._note.strip()) > 0:
-            print(f"Заметка о фильме: {self._note}")
-        else:
-            print("О фильме не сказано ни слова.")
+        return self._note
 
     @note.setter
     def note(self, note):
@@ -66,7 +51,7 @@ class Movie:
 
     @property
     def is_watched(self):
-        return f"Статус просмотра фильма: {self._is_watched}"
+        return self._is_watched
 
     @is_watched.setter
     def is_watched(self, flag):
@@ -124,12 +109,12 @@ class Catalogue:
 class Math:
     ...
 
-def main():
+def menu():
     while True:
         inp = input("===============================================\n\n"
         "Здравствуй! Ты открыл свой личный каталог фильмов.\n\n" \
         "Ты можешь использовать следующие команды:\n" \
-        "1. Добавить фильм в базу данных\n" \
+        "1. Добавить фильм в базу данных (название, год выпуска, жанр(ы), режиссер)\n" \
         "2. Создать каталог\n" \
         "3. Добавить фильм в каталог\n" \
         "4. Поставить оценку фильму\n" \
@@ -142,5 +127,117 @@ def main():
         "Введи, пожалуйста, номер команды.\n\n" \
         "===============================================\n\n" \
         "Номер команды: ")
+
+        if inp not in ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9"):
+            raise ValueError("Номер команды должен быть целочисленным числом от 0 до 9.")
+
+        if inp.strip() == "0":
+            break
+
+        if inp.strip() == "1":
+            option_one()
+
+def option_one():
+    name = add_movie_name()
+    if not name:
+        return
+    release_date = add_release_date()
+    if not release_date:
+        return
+    genre = add_genre()
+    if not genre:
+        return
+    director = add_director()
+    if not director:
+        return
+
+def add_movie_name():
+    while True:
+        name = input("===============================================\n\n" \
+        "Если ты хочешь добавить фильм, то ты должен располагать некоторой информацией о нём для добавления в базу данных. Начнём с названия.\n\n" \
+        "===============================================\n\n" \
+        "Введи название фильма: ").strip()
+        if name:
+            return name
+        while True:
+            ans = input("\nНазвание фильма должно быть в текстовом формате. Попробовать ещё раз?\n" \
+            "1. Да\n" \
+            "2. Нет\n\n" \
+            "Введи ответ: ").strip()
+            if ans == "1":
+                break
+            elif ans == "2":
+                return None
+            else:
+                print("Ответ должен состоять из цифры от 1 до 2.")
+                continue
+
+def add_release_date():
+    while True:
+        release_date = input("===============================================\n\n" \
+        "Отлично, название зафиксировано. Продолжим теперь годом релиза.\n\n" \
+        "Введи год релиза фильма: ").strip()
+        try:
+            return int(release_date)
+        except ValueError:
+            while True:
+                ans = input("\nГод релиза фильма должен быть в цифровом формате (Пример: 1900). Попробовать ещё раз?\n" \
+                    "1. Да\n" \
+                    "2. Нет\n\n" \
+                    "Введи ответ: ").strip()
+                if ans == "1":
+                    break
+                elif ans == "2":
+                    return None
+                else:
+                    print("Ответ должен состоять из цифры от 1 до 2.")
+                    continue
+
+def add_genre():
+    while True:
+        genre = input("\n\n===============================================\n\n" \
+        "Отлично, год релиза зафиксирован. Продолжим теперь с жанрами фильма.\n\n" \
+        "Введи жанр(ы) фильма через запятую: ").strip()
+        genres = [part.strip() for part in genre.split(",")]
+        if all(genres):
+            return ", ".join(genres)
+        while True:
+            ans = input("\n\nВведи хотя бы один жанр. Между запятыми должен быть жанр. Попробуем снова?\n" \
+            "1. Да\n" \
+            "2. Нет\n\n" \
+            "Введи ответ: ").strip()
+            if ans == "1":
+                break
+            elif ans == "2":
+                return None
+            else:
+                print("Ответ должен состоять из цифры от 1 до 2.")
+                continue
+
+def add_director():
+    while True:
+        director = input("\n\n===============================================\n\n" \
+        "Отлично, жанр(ы) зафиксирован(ы). Осталось ввести только имя режиссера.\n\n" \
+        "Введи имя режиссера фильма: ").strip()
+        if director:
+            return director
+        else:
+            while True:
+                ans = input("\nИмя режиссера должно быть в текстовом формате. Попробовать ещё раз?\n" \
+                "1. Да\n" \
+                "2. Нет\n\n" \
+                "Введи ответ: ").strip()
+                if ans == "1":
+                    break
+                elif ans == "2":
+                    return None
+                else:
+                    print("Ответ должен состоять из цифры от 1 до 2.")
+                    continue
+            
+def main():
+    menu()
+
+
 
 main()

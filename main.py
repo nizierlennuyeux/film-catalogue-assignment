@@ -1,5 +1,7 @@
 import os
 import argparse
+from getpass import getpass
+import psycopg2
 
 class Movie:
     def __init__(
@@ -109,35 +111,39 @@ class Catalogue:
 class Math:
     ...
 
-def menu():
+def menu(conn):
     while True:
         inp = input("===============================================\n\n"
         "Здравствуй! Ты открыл свой личный каталог фильмов.\n\n" \
         "Ты можешь использовать следующие команды:\n" \
         "1. Добавить фильм в базу данных (название, год выпуска, жанр(ы), режиссер)\n" \
-        "2. Создать каталог\n" \
-        "3. Добавить фильм в каталог\n" \
-        "4. Поставить оценку фильму\n" \
-        "5. Написать отзыв к фильму\n" \
-        "6. Отметить, является ли фильм просмотренным\n" \
-        "7. Поиск конкретного фильма / создание подборки по определенным параметрам\n" \
-        "8. Статистика коллекции\n" \
-        "9. Сохранить коллекцию в формате .xlsx\n" \
+        "2. Показать каталог\n" \
+        "3. Поставить оценку фильму\n" \
+        "4. Написать отзыв к фильму\n" \
+        "5. Отметить, является ли фильм просмотренным\n" \
+        "6. Поиск конкретного фильма / создание подборки по определенным параметрам\n" \
+        "7. Статистика коллекции\n" \
+        "8. Сохранить коллекцию в формате .csv\n" \
+        "9. Удалить фильм\n" \
         "0. Выйти\n\n" \
         "Введи, пожалуйста, номер команды.\n\n" \
         "===============================================\n\n" \
         "Номер команды: ")
 
         if inp not in ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9"):
-            raise ValueError("Номер команды должен быть целочисленным числом от 0 до 9.")
+            print("Номер команды должен быть целочисленным числом от 0 до 9.")
+            continue
 
         if inp.strip() == "0":
             break
 
         if inp.strip() == "1":
-            option_one()
+            option_one(conn)
 
-def option_one():
+        if inp.strip() == "2":
+            option_two(conn)
+
+def option_one(conn):
     name = add_movie_name()
     if not name:
         return
@@ -150,6 +156,9 @@ def option_one():
     director = add_director()
     if not director:
         return
+    movie = Movie(name, release_date, genre, director)
+    save_movie(conn, movie)
+    print(f"Фильм «{movie.name}» добавлен в базу.")
 
 def add_movie_name():
     while True:
@@ -234,9 +243,36 @@ def add_director():
                 else:
                     print("Ответ должен состоять из цифры от 1 до 2.")
                     continue
+
+def connect_to_db():
+    password = os.getenv("PGPASSWORD")
+    if password is None:
+        password = getpass("Пароль PostgreSQL: ")
+
+    return psycopg2.connect(
+        host="localhost",
+        dbname="film_catalogue",
+        user="postgres",
+        password=password,
+    )
+
+def save_movie(conn, movie):
+    with conn:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO movies (name, release_date, genre, director)
+                VALUES (%s, %s, %s, %s)
+                """,
+                (movie.name, movie.release_date, movie.genre, movie.director),
+                )
             
 def main():
-    menu()
+    conn = connect_to_db()
+    try:
+        menu(conn)
+    finally:
+        conn.close()
 
 
 

@@ -1,0 +1,10 @@
+CREATE TABLE movies(
+	id SERIAL PRIMARY KEY,
+	name VARCHAR(255) NOT NULL,
+	release_date INTEGER NOT NULL,
+	genre TEXT[] NOT NULL,
+	director VARCHAR(255) NOT NULL,
+	rating INTEGER CHECK (rating BETWEEN 0 AND 10),
+	note VARCHAR(1000),
+	is_watched BOOL NOT NULL DEFAULT FALSE
+)

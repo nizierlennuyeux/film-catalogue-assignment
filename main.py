@@ -2,19 +2,20 @@
 Добавлять фильм: название, год выпуска, жанр и режиссёр. - DONE
 Отмечать фильм как просмотренный или запланированный к просмотру. - DONE
 Ставить личную оценку по заданной шкале и добавлять короткую заметку. - DONE
-Искать фильмы по названию, жанру или году.
+Искать фильмы по названию, жанру или году. - DONE
 Формировать подборки по жанру, оценке или статусу просмотра.
 Считать статистику коллекции: количество фильмов, средняя оценка и распределение по жанрам.
 '''
 
 class Movie:
-    def __init__(self, name, release_date, genre, director, rating = None, note = ""):
+    def __init__(self, name, release_date, genre, director, rating = None, note = "", is_watched = False):
         self.name = name
         self.release_date = release_date
-        self.genre = genre
+        self.genre = [x for x in genre.lower().split(", ") if len(genre.split(", ")) > 1] 
         self.director = director
         self._rating = rating
         self._note = note
+        self._is_watched = is_watched
 
     @property
     def rate(self):
@@ -49,43 +50,65 @@ class Movie:
     def note(self, note):
         self._note = note
 
+    @property
+    def is_watched(self):
+        return f"Статус просмотра фильма: {self._is_watched}"
+
+    @is_watched.setter
+    def is_watched(self, flag):
+        if flag == False:
+            self._is_watched = False
+        elif flag == True:
+            self._is_watched = True
+        else:
+            return f"Аргумент должен быть булевым значением ('True', 'False')"
+
 
 class Catalogue:
-    def __init__(self, movie, rating = None, is_planned = False):
-        self.movie = movie
-        self.rating = rating
-        self._is_planned = is_planned
+    def __init__(self):
         self.movies = []
         self.genres = []
-
-    @property
-    def list_of_movies(self):
-        return self.movies
+        self.date = []
 
     def add(self, movie):
-        self.movies.append(movie[self.name])
+        self.movies.append(movie)
 
-    @property
-    def is_planned(self):
-        if self._is_planned == True:
-            return "Фильм запланирован к просмотру"
-        if self._is_planned == False:
-            return "Фильм не запланирован к просмотру"
+    def searcher(self, name=None, genre=None, year=None, rating=None, is_planned=None):
+        if year is not None:
+            year = int(year)
+        for movie in self.movies:
+            name_matches = name is None or name.lower() in movie.name.lower()
+            genre_matches = genre is None or genre.lower() in movie.genre
+            year_matches = year is None or year == movie.release_date
+            rating_matches = rating is None or rating == movie.rating
+            is_planned_matches = is_planned is None or is_planned == movie._is_watched
+            if name_matches and genre_matches and year_matches and rating_matches and is_planned_matches:
+                print(
+                    f"Название фильма: {movie.name}; "
+                    f"жанр(ы): {", ".join(movie.genre)}; год: {movie.release_date}; "
+                    f"оценка: {movie._rating}; статус просмотра: {movie._is_watched}"
+                )
 
-    @is_planned.setter
-    def is_planned(self, boolean):
-        if boolean == True or boolean == False:
-            is_planned = boolean
-            return f"Текущий статус просмотренности фильма: {boolean}"
-        else:
-            return "Статус фильма назначается булевым значением"
+    def movie_selection(self):
+        ...
 
-ichi = Movie("Ichi the Killer", 2004, "gore", "Takashi Miike")
+ichi = Movie("Ichi the Killer", 2004, "gore, horror", "Takashi Miike")
 ichi.rate
 ichi.rate = 5
 ichi.rate
 ichi.note = "Очень крутой фильм, мне понравился"
 ichi.note
-    
 
+cat = Catalogue()
 
+cat.add(ichi)
+
+alien = Movie("Alien 3", 1992, "horror, thriller", "David Fincher")
+
+cat.add(alien)
+
+audition = Movie("Audition", 1999, "horror, gore", "Takashi Miike")
+
+cat.add(audition)
+
+cat.searcher(genre='gore')

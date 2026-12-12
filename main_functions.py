@@ -1,110 +1,56 @@
 """
 Файл основных функций.
 
-add_movie_name, add_release_date(), add_genre(), add_director() нужны для реализации первой опции в меню. Эти функции возвращают переменные, которые в будуем 
+add_movie_name, add_release_date(), add_genre(), add_director() нужны для реализации первой опции в меню. Эти функции возвращают переменные, которые в будуем
 подстраиваются под атрибуты объекта класса Movie.
 
-Функция save_movie(conn, movie) добавляет в БД фильмы через команды SQL и библиотеку psycopg2. 
+Функция save_movie(conn, movie) добавляет в БД фильмы через команды SQL и библиотеку psycopg2.
 """
 
+
+# Сохраняет название фильма в переменную
 def add_movie_name():
     while True:
-        name = input(
-            f"{'=' * 40}\n\nЕсли ты хочешь добавить фильм, то ты должен располагать некоторой информацией о нём для добавления в базу данных. Начнём с названия.\n\n"
-            "Введи название фильма: "
-        ).strip()
+        name = input("Введи название фильма: ").strip()
         if name:
             return name
-        while True:
-            ans = input(
-                f"{'=' * 40}\nНазвание фильма должно быть в текстовом формате. Попробовать ещё раз?\n{'=' * 40}\n\n"
-                "1. Да\n"
-                "2. Нет\n\n"
-                "Введи ответ: "
-            ).strip()
-            if ans == "1":
-                break
-            elif ans == "2":
-                return None
-            else:
-                print(f"{'=' * 40}\nОтвет должен состоять из цифры от 1 до 2.\n{'=' * 40}")
-                continue
+        if not ask_retry("Название фильма не может быть пустым."):
+            return None
 
 
+# Сохраняет год релиза в переменную
 def add_release_date():
     while True:
-        release_date = input(
-            f"\n{'=' * 40}\n\nОтлично, название зафиксировано. Продолжим теперь годом релиза.\n\n"
-            "Введи год релиза фильма: "
-        ).strip()
+        release_date = input("Введи год релиза: ").strip()
         try:
             return int(release_date)
         except ValueError:
-            while True:
-                ans = input(
-                    f"{'=' * 40}\nГод релиза фильма должен быть в цифровом формате (Пример: 1900). Попробовать ещё раз?\n{'=' * 40}\n\n"
-                    "1. Да\n"
-                    "2. Нет\n\n"
-                    "Введи ответ: "
-                ).strip()
-                if ans == "1":
-                    break
-                elif ans == "2":
-                    return None
-                else:
-                    print(f"{'=' * 40}\nОтвет должен состоять из цифры от 1 до 2.{'=' * 40}\n")
-                    continue
+            if not ask_retry("Год релиза не может быть пустым"):
+                return None
 
 
+# Сохраняет жанры в переменную
 def add_genre():
     while True:
-        genre = input(
-            f"\n{'=' * 40}\n\nОтлично, год релиза зафиксирован. Продолжим теперь с жанрами фильма.\n\n{'=' * 40}\n\n"
-            "Введи жанр(ы) фильма через запятую: "
-        ).strip()
+        genre = input("Введи жанр(ы) фильма через запятую: ").strip()
         genres = [part.strip() for part in genre.split(",")]
         if all(genres):
             return ", ".join(genres)
-        while True:
-            ans = input(
-                f"{'=' * 40}\nВведи хотя бы один жанр. Между запятыми должен быть жанр. Попробуем снова?\n{'=' * 40}\n\n"
-                "1. Да\n"
-                "2. Нет\n\n"
-                "Введи ответ: "
-            ).strip()
-            if ans == "1":
-                break
-            elif ans == "2":
-                return None
-            else:
-                print(f"{'=' * 40}\nОтвет должен состоять из цифры от 1 до 2.\n{'=' * 40}")
-                continue
+        if not ask_retry("Введи хотя бы один жанр. Между запятыми должен быть жанр."):
+            return None
 
 
+# Сохраняет имя режиссера в переменную
 def add_director():
     while True:
-        director = input(
-            f"\n{'=' * 40}\n\nОтлично, жанр(ы) зафиксирован(ы). Осталось ввести только имя режиссера.\n\n"
-            "Введи имя режиссера фильма: "
-        ).strip()
+        director = input("Введи имя режиссёра: ").strip()
         if director:
             return director
-        else:
-            while True:
-                ans = input(
-                    f"{'=' * 40}\nИмя режиссера должно быть в текстовом формате. Попробовать ещё раз?\n{'=' * 40}\n\n"
-                    "1. Да\n"
-                    "2. Нет\n\n"
-                    "Введи ответ: "
-                ).strip()
-                if ans == "1":
-                    break
-                elif ans == "2":
-                    return None
-                else:
-                    print(f"{'=' * 40}\nОтвет должен состоять из цифры от 1 до 2.\n{'=' * 40}")
-                    continue
+        if not ask_retry("Имя режиссёра не может быть пустым."):
+            return None
 
+
+# Сохраняет фильм в БД
 def save_movie(conn, movie):
     with conn:
         with conn.cursor() as cursor:
@@ -115,3 +61,53 @@ def save_movie(conn, movie):
                 """,
                 (movie.name, movie.release_date, movie.genre, movie.director),
             )
+
+
+# Возвращает число фильмов в БД
+def id_max(conn):
+    with conn:
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                SELECT MAX(id) FROM movies """)
+            return cursor.fetchone()[0]
+
+# Возвращает самый маленький доступный id в каталоге
+def id_min(conn):
+    with conn:
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                SELECT MIN(id) FROM movies """)
+            return cursor.fetchone()[0]
+
+# Сокращает повторяющийся код с запросом id в функциях опций меню
+def ask_movie_id(max_id, min_id):
+    while True:
+        answer = input(
+            f"Введи ID фильма от {min_id} до {max_id} (Enter — отмена): "
+        ).strip()
+        if not answer:
+            return None
+        try:
+            movie_id = int(answer)
+        except ValueError:
+            print("ID должен быть целым числом.")
+            continue
+        if min_id <= movie_id <= max_id:
+            return movie_id
+        print(f"Введи ID от {min_id} до {max_id}.")
+
+# Сокращает код с запросом повтора в функциях опций меню
+def ask_retry(message):
+    while True:
+        answer = input(
+            f"\n{message}\n"
+            "Попробовать ещё раз?\n"
+            "1. Да\n"
+            "2. Нет\n"
+            "Введи ответ: "
+        ).strip()
+        if answer == "1":
+            return True
+        if answer == "2":
+            return False
+        print("Введи 1 или 2.")

@@ -1,16 +1,26 @@
 from database import connect_to_db
 from ui import menu
+import psycopg2
 
 """
 Основной исполнительный файл проекта
 """
 
+
 def main():
-    conn = connect_to_db()
+    # Подключаемся к БД, запускаем меню и закрываем соединение при выходе
+    try:
+        conn = connect_to_db()
+    except psycopg2.OperationalError as error:
+        print(f"Не удалось подключиться к PostgreSQL.\n{error}")
+        return
+    except UnicodeDecodeError:
+        print("Не удалось подключиться к PostgreSQL. Неправильный пароль.")
+        return
     try:
         menu(conn)
     finally:
         conn.close()
 
-
-main()
+if __name__ == "__main__":
+    main()

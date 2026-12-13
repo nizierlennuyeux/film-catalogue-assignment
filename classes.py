@@ -1,3 +1,4 @@
+"""Класс Movie, создаёт объекты-фильмы"""
 class Movie:
     def __init__(
         self,
@@ -57,16 +58,18 @@ class Movie:
         else:
             return f"Аргумент должен быть булевым значением ('True', 'False')"
 
-
+"""Класс Catalogue, создаёт объект-каталог для работы со списками"""
 class Catalogue:
     def __init__(self):
         self.movies = []
         self.genres = []
         self.date = []
 
+# Добавляет объект movie в список movies
     def add(self, movie):
         self.movies.append(movie)
 
+# Совершает поиск по каждому параметру для составления подборки / поиска конкретного фильма
     def searcher(self, name=None, genre=None, year=None, rating=None, is_watched=None):
         if year is not None:
             year = int(year)
@@ -82,6 +85,7 @@ class Catalogue:
             for key, value in parameters.items():
                 if value is not None:
                     print(f"{key}: {value}")
+        # Проверка каждого известного атрибута фильма. Чем больше конкретных аргументов — тем меньше фильмов будет показано в подборке
         for movie in self.movies:
             name_matches = name is None or name.lower() in movie.name.lower()
             genre_matches = genre is None or genre.lower() in movie.genre
@@ -101,5 +105,29 @@ class Catalogue:
                     f"оценка: {movie._rating}; статус просмотра: {movie._is_watched}"
                 )
 
+# Класс Math используется для посчёта статистики по каталогу
+class Math:
+    def __init__(self, movies):
+        self.movies = movies
 
-class Math: ...
+    def count_movies(self):
+        return len(self.movies)
+
+    def average_rating(self):
+        ratings = []
+        for movie in self.movies:
+            if movie.rate is not None:
+                ratings.append(movie.rate)
+        if not ratings:
+            return None
+        return sum(ratings) / len(ratings)
+
+    def genre_counts(self):
+        counts = {}
+        for movie in self.movies:
+            for genre in set(movie.genre):
+                if genre in counts:
+                    counts[genre] += 1
+                else:
+                    counts[genre] = 1
+        return counts

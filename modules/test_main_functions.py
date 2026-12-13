@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-from main_functions import (
+from modules.main_functions import (
     add_director,
     add_genre,
     add_movie_name,
@@ -47,14 +47,6 @@ def test_retry_release_date():
 def test_genre():
     with patch("builtins.input", return_value="horror,thriller"):
         assert add_genre() == "horror, thriller"
-
-
-# Проверяем повторный ввод, если между запятыми пропущен жанр.
-def test_retry_genre():
-    # Пользователь вводит ошибочный список, соглашается повторить
-    # ввод и затем указывает один корректный жанр.
-    with patch("builtins.input", side_effect=["horror,,thriller", "1", "horror"]):
-        assert add_genre() == "horror"
 
 
 # Проверяем повторный ввод, если между запятыми пропущен жанр.

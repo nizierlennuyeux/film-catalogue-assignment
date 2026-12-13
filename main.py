@@ -1,5 +1,5 @@
-from database import connect_to_db
-from menu_ui import menu
+from modules.database import connect_to_db
+from modules.menu_ui import menu
 import psycopg2
 
 """

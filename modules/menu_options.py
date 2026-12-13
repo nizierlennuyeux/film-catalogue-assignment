@@ -8,7 +8,7 @@ from modules.main_functions import (
     id_min,
     ask_movie_id,
 )
-from classes import Movie, Catalogue, Math
+from modules.classes import Movie, Catalogue, Math
 import csv
 
 """

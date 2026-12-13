@@ -1,6 +1,6 @@
 from psycopg2 import Error
 
-from database import connect_to_db
+from modules.database import connect_to_db
 
 
 def check_connection():

@@ -356,3 +356,31 @@ def option_eight(conn):
         import_movies(conn)
     elif choice:
         print("Введи 1 или 2.")
+
+# Опция удаления строки из БД
+def option_nine(conn):
+    option_two(conn)
+    max_id = id_max(conn)
+    if max_id is None:
+        return
+    min_id = id_min(conn)
+    if min_id is None:
+        return
+    movie_id = ask_movie_id(max_id, min_id)
+    if movie_id is None:
+        return
+    confirm = input(f"Удалить фильм с ID {movie_id}? (да/нет): ")
+    if confirm.strip().lower() != "да":
+        print("Удаление отменено.")
+        return
+    with conn:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                "DELETE FROM movies WHERE id = %s RETURNING name",
+                (movie_id,),
+            )
+            row = cursor.fetchone()
+    if row is None:
+        print(f"Фильм с ID {movie_id} не найден.")
+    else:
+        print(f"Фильм «{row[0]}» удалён.")

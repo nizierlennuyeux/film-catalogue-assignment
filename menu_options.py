@@ -9,6 +9,7 @@ from modules.main_functions import (
     ask_movie_id,
 )
 from classes import Movie, Catalogue, Math
+import csv
 
 """
 Внутри этого файла представлены функции, отвечающие за работу с меню.
@@ -234,3 +235,124 @@ def option_seven(conn):
     print("\nРаспределение по жанрам:")
     for genre, count in sorted(stats.genre_counts().items()):
         print(f"  {genre}: {count}")
+
+# Экспорт фильмов из БД в CSV
+def export_movies(conn):
+    with conn:
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                SELECT id, name, release_date, genre, director, rating, note, is_watched
+                FROM movies
+                ORDER BY id
+            """)
+            rows = cursor.fetchall()
+
+    filename = "movies.csv"
+    try:
+        with open(filename, "w", encoding="utf-8-sig", newline="") as file:
+            writer = csv.writer(file)
+            writer.writerow(
+                [
+                    "id",
+                    "name",
+                    "release_date",
+                    "genre",
+                    "director",
+                    "rating",
+                    "note",
+                    "is_watched",
+                ]
+            )
+
+            for movie_id, name, year, genres, director, rating, note, watched in rows:
+                writer.writerow(
+                    [
+                        movie_id,
+                        name,
+                        year,
+                        ", ".join(genres),
+                        director,
+                        rating,
+                        note,
+                        watched,
+                    ]
+                )
+    except OSError as error:
+        print(f"Не удалось сохранить CSV: {error}")
+        return
+    print(f"Фильмов сохранено: {len(rows)}. Файл: {filename}")
+
+# Импорт фильмов из CSV в БД
+def import_movies(conn):
+    filename = input("Путь к CSV (Enter — movies.csv): ").strip() or "movies.csv"
+    required = {
+        "name",
+        "release_date",
+        "genre",
+        "director",
+        "rating",
+        "note",
+        "is_watched",
+    }
+    movies = []
+    try:
+        with open(filename, encoding="utf-8-sig", newline="") as file:
+            reader = csv.DictReader(file, strict=True)
+            missing = required - set(reader.fieldnames or [])
+            if missing:
+                raise ValueError(f"Нет столбцов: {', '.join(sorted(missing))}")
+            for row in reader:
+                line = reader.line_num
+                try:
+                    if None in row or any(row[key] is None for key in required):
+                        raise ValueError("Неверное количество полей.")
+                    name = row["name"].strip()
+                    director = row["director"].strip()
+                    genres = [part.strip().lower() for part in row["genre"].split(",")]
+                    year = int(row["release_date"])
+                    rating_text = row["rating"].strip()
+                    rating = int(rating_text) if rating_text else None
+                    note = row["note"]
+                    status = row["is_watched"].strip().lower()
+                    if not name or not director or not all(genres):
+                        raise ValueError("Название, режиссёр и жанры обязательны.")
+                    if len(name) > 255 or len(director) > 255 or len(note) > 1000:
+                        raise ValueError(
+                            "Название, режиссёр или заметка слишком длинные."
+                        )
+                    if rating is not None and not 0 <= rating <= 10:
+                        raise ValueError("Оценка должна быть от 0 до 10.")
+                    if status not in ("true", "false"):
+                        raise ValueError("Статус должен быть True или False.")
+                    movies.append(
+                        (name, year, genres, director, rating, note, status == "true")
+                    )
+                except ValueError as error:
+                    raise ValueError(f"Строка {line}: {error}") from error
+    except (OSError, UnicodeError, csv.Error, ValueError) as error:
+        print(f"Не удалось прочитать CSV: {error}")
+        return
+    if not movies:
+        print("В CSV нет фильмов для импорта.")
+        return
+    with conn:
+        with conn.cursor() as cursor:
+            cursor.executemany(
+                """
+                INSERT INTO movies
+                    (name, release_date, genre, director, rating, note, is_watched)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                """,
+                movies,
+            )
+    print(f"Импортировано фильмов: {len(movies)}.")
+
+# Меню работы с CSV
+def option_eight(conn):
+    choice = input("1 — экспорт CSV, 2 — импорт CSV, Enter — назад: ").strip()
+    if choice == "1":
+        export_movies(conn)
+    elif choice == "2":
+        import_movies(conn)
+    elif choice:
+        print("Введи 1 или 2.")

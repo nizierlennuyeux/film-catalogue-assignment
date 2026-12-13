@@ -108,7 +108,8 @@ film-catalogue-assignment/
 
 ```bash
 pip install pytest
-python -m pytest test_main_functions.py
+python -m pytest modules/test_main_functions.py
+python -m modules.test_connection
 ```
 
 Для проверки подключения к PostgreSQL:

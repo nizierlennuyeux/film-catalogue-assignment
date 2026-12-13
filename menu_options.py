@@ -1,4 +1,5 @@
 from modules.main_functions import add_movie_name, add_release_date, add_genre, add_director, save_movie
+from classes import Movie
 
 """
 Внутри этого файла представлены функции, отвечающие за работу с меню.

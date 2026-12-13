@@ -1,5 +1,5 @@
 from database import connect_to_db
-from main_ui import menu
+from menu_ui import menu
 import psycopg2
 
 """
@@ -21,6 +21,7 @@ def main():
         menu(conn)
     finally:
         conn.close()
+
 
 if __name__ == "__main__":
     main()

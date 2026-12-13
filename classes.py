@@ -1,4 +1,6 @@
 """Класс Movie, создаёт объекты-фильмы"""
+
+
 class Movie:
     def __init__(
         self,
@@ -58,18 +60,21 @@ class Movie:
         else:
             return f"Аргумент должен быть булевым значением ('True', 'False')"
 
+
 """Класс Catalogue, создаёт объект-каталог для работы со списками"""
+
+
 class Catalogue:
     def __init__(self):
         self.movies = []
         self.genres = []
         self.date = []
 
-# Добавляет объект movie в список movies
+    # Добавляет объект movie в список movies
     def add(self, movie):
         self.movies.append(movie)
 
-# Совершает поиск по каждому параметру для составления подборки / поиска конкретного фильма
+    # Совершает поиск по каждому параметру для составления подборки / поиска конкретного фильма
     def searcher(self, name=None, genre=None, year=None, rating=None, is_watched=None):
         if year is not None:
             year = int(year)
@@ -104,6 +109,7 @@ class Catalogue:
                     f"жанр(ы): {", ".join(movie.genre)}; год: {movie.release_date}; "
                     f"оценка: {movie._rating}; статус просмотра: {movie._is_watched}"
                 )
+
 
 # Класс Math используется для посчёта статистики по каталогу
 class Math:

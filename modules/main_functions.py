@@ -71,6 +71,7 @@ def id_max(conn):
                 SELECT MAX(id) FROM movies """)
             return cursor.fetchone()[0]
 
+
 # Возвращает самый маленький доступный id в каталоге
 def id_min(conn):
     with conn:
@@ -78,6 +79,7 @@ def id_min(conn):
             cursor.execute("""
                 SELECT MIN(id) FROM movies """)
             return cursor.fetchone()[0]
+
 
 # Сокращает повторяющийся код с запросом id в функциях опций меню
 def ask_movie_id(max_id, min_id):
@@ -95,6 +97,7 @@ def ask_movie_id(max_id, min_id):
         if min_id <= movie_id <= max_id:
             return movie_id
         print(f"Введи ID от {min_id} до {max_id}.")
+
 
 # Сокращает код с запросом повтора в функциях опций меню
 def ask_retry(message):

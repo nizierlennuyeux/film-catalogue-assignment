@@ -95,7 +95,7 @@ def option_three(conn):
         if row is None:
             print(f"Фильм с ID {movie_id} не найден.")
         else:
-              print(f"Фильму «{row[0]}» поставлена оценка {score}.")
+            print(f"Фильму «{row[0]}» поставлена оценка {score}.")
         return
 
 
@@ -125,6 +125,7 @@ def option_four(conn):
     else:
         print(f"Фильму «{row[0]}» оставлена заметка: «{note}».")
     return
+
 
 # Проставка статуса просмотра к каждому фильму с выбором через PRIMARY KEY
 def option_five(conn):
@@ -158,6 +159,7 @@ def option_five(conn):
             status = "просмотрен" if is_watched else "не просмотрен"
             print(f"Статус фильма «{row[0]}» обновлён: {status}.")
         return
+
 
 # Поиск фильма по фильтру
 def option_six(conn):
@@ -209,6 +211,7 @@ def option_six(conn):
         )
         return
 
+
 # Считает статистику по БД с помощью методов класса Math
 def option_seven(conn):
     with conn:
@@ -235,6 +238,7 @@ def option_seven(conn):
     print("\nРаспределение по жанрам:")
     for genre, count in sorted(stats.genre_counts().items()):
         print(f"  {genre}: {count}")
+
 
 # Экспорт фильмов из БД в CSV
 def export_movies(conn):
@@ -281,6 +285,7 @@ def export_movies(conn):
         print(f"Не удалось сохранить CSV: {error}")
         return
     print(f"Фильмов сохранено: {len(rows)}. Файл: {filename}")
+
 
 # Импорт фильмов из CSV в БД
 def import_movies(conn):
@@ -347,6 +352,7 @@ def import_movies(conn):
             )
     print(f"Импортировано фильмов: {len(movies)}.")
 
+
 # Меню работы с CSV
 def option_eight(conn):
     choice = input("1 — экспорт CSV, 2 — импорт CSV, Enter — назад: ").strip()
@@ -356,6 +362,7 @@ def option_eight(conn):
         import_movies(conn)
     elif choice:
         print("Введи 1 или 2.")
+
 
 # Опция удаления строки из БД
 def option_nine(conn):

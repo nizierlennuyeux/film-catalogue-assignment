@@ -15,7 +15,7 @@ def main():
         print(f"Не удалось подключиться к PostgreSQL.\n{error}")
         return
     except UnicodeDecodeError:
-        print("Не удалось подключиться к PostgreSQL. Неправильный пароль.")
+        print("Ошибка подключения. Проверьте пароль, порт и название базы данных.")
         return
     try:
         menu(conn)
